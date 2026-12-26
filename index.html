@@ -4870,5 +4870,117 @@
     })();
 </script>
 <!-- === نهاية الإضافة === -->
+<!-- === بداية إضافة (أيقونة التطبيق PWA + أدعية الامتحانات والمواقف + عداد الزوار) === -->
+<script>
+    (function() {
+        // 1. إنشاء أيقونة تطبيق ذهبية فخمة واسم "مِحراب" لتثبيت الموقع كتطبيق موبايل حقيقي (PWA)
+        const iconSvg = `<svg xmlns="http://w3.org" viewBox="0 0 512 512"><rect width="512" height="512" rx="110" fill="#061217"/><circle cx="256" cy="256" r="190" fill="none" stroke="#d4af37" stroke-width="14"/><path d="M295 140 A115 115 0 1 0 365 345 A95 95 0 1 1 295 140 Z" fill="#d4af37"/><polygon points="340,185 352,215 385,215 358,235 368,265 340,246 312,265 322,235 295,215 328,215" fill="#10b981"/></svg>`;
+        const iconUrl = "data:image/svg+xml;base64," + btoa(unescape(encodeURIComponent(iconSvg)));
+
+        const appleIcon = document.createElement('link');
+        appleIcon.rel = "apple-touch-icon";
+        appleIcon.href = iconUrl;
+        document.head.appendChild(appleIcon);
+
+        const favIcon = document.createElement('link');
+        favIcon.rel = "icon";
+        favIcon.href = iconUrl;
+        document.head.appendChild(favIcon);
+
+        const manifestObj = {
+            name: "مِحراب | Mihrab",
+            short_name: "مِحراب",
+            start_url: "./",
+            display: "standalone",
+            background_color: "#061217",
+            theme_color: "#061217",
+            icons: [{ src: iconUrl, sizes: "512x512", type: "image/svg+xml" }]
+        };
+        const manifestBlob = new Blob([JSON.stringify(manifestObj)], { type: 'application/json' });
+        const manifestLink = document.createElement('link');
+        manifestLink.rel = "manifest";
+        manifestLink.href = URL.createObjectURL(manifestBlob);
+        document.head.appendChild(manifestLink);
+
+        // 2. إضافة قسم (أدعية الامتحانات والمذاكرة + الرقية الشرعية + أدعية السفر والمطر) داخل تبويب الأذكار
+        const azkarTabsRow = document.querySelector('#megaIslamicFeatures > div:last-child > div');
+        if (azkarTabsRow) {
+            const extraSituations = [
+                { id: 'exams', label: '🎓 أدعية الامتحانات والمذاكرة' },
+                { id: 'ruqyah', label: '🛡️ الرقية الشرعية' },
+                { id: 'travel', label: '✈️ السفر والمطر والاستخارة' }
+            ];
+
+            extraSituations.forEach(cat => {
+                const btn = document.createElement('button');
+                btn.innerText = cat.label;
+                btn.style.cssText = "width: auto; margin: 0; padding: 8px 16px; background: #0284c7;";
+                btn.onclick = () => showSituationalAzkar(cat.id);
+                azkarTabsRow.appendChild(btn);
+            });
+        }
+
+        const situationalDB = {
+            exams: [
+                { text: "«اللَّهُمَّ لَا سَهْلَ إِلَّا مَا جَعَلْتَهُ سَهْلًا، وَأَنْتَ تَجْعَلُ الْحَزْنَ إِذَا شِئْتَ سَهْلًا» (دعاء تيسير الصعب والامتحان).", count: 3 },
+                { text: "﴿ رَبِّ اشْرَحْ لِي صَدْرِي ۝ وَيَسِّرْ لِي أَمْرِي ۝ وَاحْلُلْ عُقْدَةً مِّن لِّسَانِي ۝ يَفْقَهُوا قَوْلِي ﴾ (قبل المذاكرة ودخول اللجنة).", count: 3 },
+                { text: "«اللَّهُمَّ إِنِّي أَسْتَوْدِعُكَ مَا قَرَأْتُ وَمَا حَفِظْتُ وَمَا تَعَلَّمْتُ، فَرُدَّهُ إِلَيَّ عِنْدَ حَاجَتِي إِلَيْهِ، إِنَّكَ عَلَى كُلِّ شَيْءٍ قَدِيرٌ».", count: 1 },
+                { text: "«يَا حَيُّ يَا قَيُّومُ بِرَحْمَتِكَ أَسْتَغِيثُ أَصْلِحْ لِي شَأْنِي كُلَّهُ وَلَا تَكِلْنِي إِلَى نَفْسِي طَرْفَةَ عَيْنٍ».", count: 3 }
+            ],
+            ruqyah: [
+                { text: "قراءة سورة الفاتحة (7 مرات) بنية الشفاء والتحصين.", count: 7 },
+                { text: "قراءة آية الكرسي: ﴿ اللَّهُ لَا إِلَٰهَ إِلَّا هُوَ الْحَيُّ الْقَيُّومُ لَا تَأْخُذُهُ سِنَةٌ وَلَا نَوْمٌ... ﴾.", count: 1 },
+                { text: "«أَعُوذُ بِكَلِمَاتِ اللَّهِ التَّامَّةِ، مِنْ كُلِّ شَيْطَانٍ وَهَامَّةٍ، وَمِنْ كُلِّ عَيْنٍ لَامَّةٍ».", count: 3 },
+                { text: "«بِسْمِ اللَّهِ أَرْقِيكَ، مِنْ كُلِّ شَيْءٍ يُؤْذِيكَ، مِنْ شَرِّ كُلِّ نَفْسٍ أَوْ عَيْنِ حَاسِدٍ، اللَّهُ يَشْفِيكَ، بِسْمِ اللَّهِ أَرْقِيكَ».", count: 3 }
+            ],
+            travel: [
+                { text: "دعاء السفر: «سُبْحَانَ الَّذِي سَخَّرَ لَنَا هَٰذَا وَمَا كُنَّا لَهُ مُقْرِنِينَ وَإِنَّا إِلَىٰ رَبِّنَا لَمُنقَلِبُونَ، اللَّهُمَّ إِنَّا نَسْأَلُكَ فِي سَفَرِنَا هَٰذَا الْبِرَّ وَالتَّقْوَى».", count: 1 },
+                { text: "دعاء نزول المطر: «اللَّهُمَّ صَيِّبًا نَافِعًا».", count: 3 },
+                { text: "دعاء الاستخارة: «اللَّهُمَّ إِنِّي أَسْتَخِيرُكَ بِعِلْمِكَ، وَأَسْتَقْدِرُكَ بِقُدْرَتِكَ، وَأَسْأَلُكَ مِنْ فَضْلِكَ الْعَظِيمِ...».", count: 1 }
+            ]
+        };
+
+        window.showSituationalAzkar = function(catKey) {
+            const container = document.getElementById('fullAzkarContainer');
+            if (!container) return;
+            container.innerHTML = situationalDB[catKey].map(item => `
+                <div class="zekr-card-pro">
+                    <div style="flex: 1; min-width: 220px;">
+                        <div style="font-family: 'Amiri', serif; font-size: 23px; line-height: 1.9; color: #f8fafc;">${item.text}</div>
+                        <span style="display: inline-block; margin-top: 6px; font-size: 13px; color: #d4af37; background: rgba(212,175,55,0.12); padding: 2px 10px; border-radius: 8px;">
+                            المطلوب: ${item.count} ${item.count === 1 ? 'مرة' : 'مرات'}
+                        </span>
+                    </div>
+                    <div class="zekr-counter-group">
+                        <button class="zekr-live-btn" data-current="0" data-target="${item.count}" onclick="countZekrStep(this)">
+                            0 / ${item.count}
+                        </button>
+                        <button class="zekr-reset-btn" title="إعادة العداد" onclick="resetZekrStep(this)">🔄</button>
+                    </div>
+                </div>
+            `).join('');
+        };
+
+        // 3. عداد الزوار الحي أسفل الصفحة
+        const footerCounter = document.createElement('div');
+        footerCounter.style.cssText = "text-align: center; color: #94a3b8; font-size: 13px; margin: 15px auto 30px auto; padding: 8px 18px; background: rgba(12, 31, 40, 0.7); border: 1px solid rgba(212,175,55,0.25); border-radius: 20px; width: fit-content; position: relative; z-index: 2;";
+        footerCounter.innerHTML = `🕌 منصة <strong style="color:#d4af37;">مِحراب | Mihrab</strong> • عدد التلاوات والزيارات: <span id="mihrabVisitsNum" style="color:#10b981; font-weight:bold;">...</span>`;
+        document.body.appendChild(footerCounter);
+
+        // جلب وتحديث العداد مجاناً عبر CountAPI البديل
+        const counterApi = ["https://", "api.", "counterapi.", "dev/v1/mihrab-quran-app/visits/up"].join("");
+        fetch(counterApi)
+            .then(r => r.json())
+            .then(d => {
+                document.getElementById('mihrabVisitsNum').innerText = d.count || "1";
+            })
+            .catch(() => {
+                let localV = parseInt(localStorage.getItem('mihrabLocalVisits') || "1");
+                localStorage.setItem('mihrabLocalVisits', localV + 1);
+                document.getElementById('mihrabVisitsNum').innerText = localV;
+            });
+    })();
+</script>
+<!-- === نهاية الإضافة === -->
 </body>
 </html>

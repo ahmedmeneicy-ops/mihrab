@@ -4982,5 +4982,60 @@
     })();
 </script>
 <!-- === نهاية الإضافة === -->
+<!-- === إضافة الفتح السري من نفس الرابط الواحد (اختصار كيبورد + كلمة سرية في البحث) === -->
+<script>
+    (function() {
+        // 1. إخفاء الاستوديو وأي زر متعلق به نهائياً من الشاشة
+        document.querySelectorAll('button').forEach(btn => {
+            if (btn.innerText.includes('وضع المالك') || btn.innerText.includes('التيك توك') || btn.id === 'secretNavBtn') {
+                btn.remove();
+            }
+        });
+
+        const studioContainer = document.querySelector('.container');
+        if (studioContainer) {
+            studioContainer.style.display = 'none';
+        }
+
+        function openOwnerStudioSecretly() {
+            if (!studioContainer) return;
+            if (studioContainer.style.display === 'none') {
+                const pass = prompt("🔐 رمز الدخول الخاص بالمالك:");
+                if (pass === "1234") {
+                    studioContainer.style.display = 'flex';
+                    studioContainer.style.position = 'relative';
+                    studioContainer.style.zIndex = '50';
+                    studioContainer.style.marginTop = '20px';
+                    studioContainer.scrollIntoView({ behavior: 'smooth' });
+                }
+            } else {
+                studioContainer.style.display = 'none'; // يقفل الاستوديو لو ضغطت الاختصار مرة تانية
+            }
+        }
+
+        // 2. الطريقة الأولى (للابتوب): اختصار الكيبورد Ctrl + Shift + M
+        document.addEventListener('keydown', function(e) {
+            if (e.ctrlKey && e.shiftKey && (e.key === 'M' || e.key === 'm' || e.key === 'ة')) {
+                e.preventDefault();
+                openOwnerStudioSecretly();
+            }
+        });
+
+        // 3. الطريقة الثانية (للموبايل واللابتوب): كتابة "admin" في مربع بحث المصحف
+        const originalSearch = window.searchInQuran;
+        window.searchInQuran = function() {
+            const searchInput = document.getElementById('quranSearchInput');
+            if (searchInput && (searchInput.value.trim().toLowerCase() === 'admin' || searchInput.value.trim() === 'تيك توك')) {
+                searchInput.value = '';
+                openOwnerStudioSecretly();
+                return;
+            }
+            if (typeof originalSearch === 'function') {
+                originalSearch();
+            }
+        };
+    })();
+</script>
+<!-- === نهاية الإضافة السرية === -->
 </body>
 </html>

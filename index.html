@@ -5129,5 +5129,17 @@
     }
   }
 </style>
+<script>
+  document.querySelectorAll('meta[name="viewport"]').forEach(m => m.remove());
+  const vp = document.createElement('meta');
+  vp.name = 'viewport';
+  vp.content = 'width=device-width, initial-scale=1.0, minimum-scale=1.0';
+  document.head.prepend(vp);
+
+  const nav = document.getElementById('mihrabBottomNav');
+  if (nav) {
+    nav.style.cssText = "position:fixed; bottom:0; left:0; right:0; width:100%; display:flex; justify-content:space-around; background:#0a1a22; padding:12px 5px; z-index:99999; border-top:2px solid #d4af37; transform:none; zoom:1;";
+  }
+</script>
 </body>
 </html>

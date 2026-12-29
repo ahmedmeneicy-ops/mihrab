@@ -5077,5 +5077,24 @@
     })();
 </script>
 <!-- === نهاية ضبط الموبايل === -->
+<!-- === تقريب وتكبير العرض على الموبايل من آخر الملف (تُوضع قبل </body> مباشرة) === -->
+<style>
+    @media screen and (max-width: 950px) {
+        html {
+            zoom: 1.45 !important;
+        }
+        body, #publicPortal, #advancedProBar, #dailyExtrasSection, #megaIslamicFeatures, #mihrabAdvancedSuite, #superTenFeatures, #mihrabFinalPack {
+            max-width: 100% !important;
+            width: 100% !important;
+            margin-left: 0 !important;
+            margin-right: 0 !important;
+            box-sizing: border-box !important;
+        }
+        #mihrabBottomNav {
+            zoom: 0.72 !important;
+            width: 96% !important;
+        }
+    }
+</style>
 </body>
 </html>

@@ -5037,5 +5037,45 @@
     })();
 </script>
 <!-- === نهاية الإضافة السرية === -->
+<!-- === إضافة ضبط المقاس والزوم التلقائي للموبايل (تُوضع قبل </body> مباشرة) === -->
+<style>
+    @media (max-width: 768px) {
+        #advancedProBar, #publicPortal, #dailyExtrasSection, #megaIslamicFeatures, #mihrabAdvancedSuite, #superTenFeatures, #mihrabFinalPack {
+            width: 96% !important;
+            max-width: 96% !important;
+            padding: 14px !important;
+        }
+        #extraQuranBox {
+            font-size: 24px !important;
+            padding: 18px 14px !important;
+            line-height: 2.3 !important;
+        }
+        button, select, input {
+            font-size: 15px !important;
+        }
+        #mihrabBottomNav {
+            width: 96% !important;
+            bottom: 8px !important;
+            padding: 6px 4px !important;
+        }
+        .nav-dock-item .dock-label {
+            font-size: 11px !important;
+        }
+    }
+</style>
+
+<script>
+    (function() {
+        // إضافة أو تحديث وسم viewport لإلغاء التصغير البعيد في الموبايل
+        let meta = document.querySelector('meta[name="viewport"]');
+        if (!meta) {
+            meta = document.createElement('meta');
+            meta.name = "viewport";
+            document.head.appendChild(meta);
+        }
+        meta.content = "width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no";
+    })();
+</script>
+<!-- === نهاية ضبط الموبايل === -->
 </body>
 </html>
